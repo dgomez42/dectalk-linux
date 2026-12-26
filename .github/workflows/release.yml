@@ -1,0 +1,28 @@
+# Publishing a release (or pushing a tag) builds the drop-in ubuntu-latest.tar.gz with build.sh,
+# tests it, and attaches it to the release for that tag.
+name: Release
+
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: ./build.sh
+      - name: Test
+        run: out/test.sh
+      - name: Checksum
+        run: sha256sum out/ubuntu-latest.tar.gz | tee out/ubuntu-latest.tar.gz.sha256
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/ubuntu-latest.tar.gz
+            out/ubuntu-latest.tar.gz.sha256

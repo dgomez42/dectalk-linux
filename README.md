@@ -8,9 +8,7 @@ Only American English changes. Everything else in the archive is byte-for-byte t
 
 [`ubuntu-latest.tar.gz`](https://github.com/dgomez42/dectalk-linux/releases/download/4.99-us-2/ubuntu-latest.tar.gz)
 
-```
-sha256 b35fa2adad15c231f18f3bb3477ecadb84fb3e8820995040336e01d0e9ae84a6
-```
+The SHA-256 checksum is next to it in the release as `ubuntu-latest.tar.gz.sha256`.
 
 If your Dockerfile or script downloads the official release, change the URL and checksum. Nothing else
 needs to change. The folders, file names, `say`, `lib/libtts.so` and `DECtalk.conf` are all the same.
@@ -59,7 +57,8 @@ On x86_64 Linux with gcc, python3 and curl (gcc only builds the test program):
 ```
 
 The script downloads two inputs pinned by SHA-256: the dgomez42/dectalk Linux release and the official
-release. It then makes `out/ubuntu-latest.tar.gz` with the three US files replaced. The tarball's checksum
+release. It then makes `out/ubuntu-latest.tar.gz` with the three US files replaced. Publishing a release runs the same
+script on GitHub Actions and attaches the tarball and its checksum. The tarball's checksum
 differs from the published one only because of file timestamps.
 
 ## Testing

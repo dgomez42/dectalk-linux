@@ -36,3 +36,4 @@ if command -v paplay >/dev/null || command -v aplay >/dev/null; then r "7. speak
 mkdir -p "$KIT/linux test output" && cp "$OUT"/*.wav "$KIT/linux test output/" 2>/dev/null
 echo; echo "WAV files copied to \"linux test output\" in the kit folder."
 echo; [ $ok = 1 ] && echo "ALL GOOD" || echo "SOMETHING DIFFERED - please send Claude the output above"
+[ $ok = 1 ]
