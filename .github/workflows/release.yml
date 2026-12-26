@@ -16,9 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
-        run: ./build.sh
+        run: bash build.sh
       - name: Test
-        run: out/test.sh
+        run: bash out/test.sh
       - name: Checksum
         run: sha256sum out/ubuntu-latest.tar.gz | tee out/ubuntu-latest.tar.gz.sha256
       - uses: softprops/action-gh-release@v2
