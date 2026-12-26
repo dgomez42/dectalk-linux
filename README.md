@@ -6,10 +6,10 @@ Only American English changes. Everything else in the archive is byte-for-byte t
 
 ## Download
 
-[`ubuntu-latest.tar.gz`](https://github.com/dgomez42/dectalk-linux/releases/download/4.99-us-1/ubuntu-latest.tar.gz)
+[`ubuntu-latest.tar.gz`](https://github.com/dgomez42/dectalk-linux/releases/download/4.99-us-2/ubuntu-latest.tar.gz)
 
 ```
-sha256 c3fb51cc90fe55f3f6a5080f72af4a623de8883052575343a5a2bae24e844acd
+sha256 b35fa2adad15c231f18f3bb3477ecadb84fb3e8820995040336e01d0e9ae84a6
 ```
 
 If your Dockerfile or script downloads the official release, change the URL and checksum. Nothing else
@@ -29,45 +29,44 @@ The restored engine has:
 
 - the classic DECtalk 4.0-style intonation
 - voice definitions from the DECtalk user manual
-- working singing
+- working singing (every note exactly A = 440, smooth glides)
+- smooth head size: every voice keeps its own loudness from head size 65 to 145, without clipping
+- speaking rates from 20 to 960 words a minute: fast speech keeps its pitch and formants, slow speech
+  glides instead of holding still, and sung notes keep their length at every rate
 - fixes for crashes and squawks, for example `[:phoneme on][s<1,20>][s<1,20>]` and `[:dial:1234]`
 
 The UK English, Spanish, Latin American Spanish, German and French engines and dictionaries are untouched.
 
 ## How it works
 
-The restored engine is a 32-bit Windows build. Instead of porting its source, `libtts_us.so` runs that
-exact engine in a small built-in x86 interpreter (`src/cpu.c`) with a minimal Win32 runtime
-(`src/winrt.c`). As a result, the audio is sample-for-sample identical to the Windows engine.
+The three US files are the native Linux x86_64 build of [dgomez42/dectalk](https://github.com/dgomez42/dectalk)
+(release `v4.99-classic-4`), the same source as its Windows `DECtalk.dll`. Earlier versions of this kit ran
+the 32-bit Windows engine in a small x86 interpreter; the engine now builds natively, so that is no longer
+needed.
 
 `libtts_us.so` provides the full DECtalk API, so it works through the official multi-language
-`libtts.so` loader and can also be linked directly. That includes:
+`libtts.so` loader and can also be linked directly, including callbacks with index marks and in-memory
+output.
 
-- speaking, wave files (all four formats) and log files
-- callbacks with index marks
-- in-memory output (`TextToSpeechOpenInMemory` / `AddBuffer` / `ReturnBuffer`)
-- user dictionaries and speaker parameters
-- the event helpers `tunecheck_us` uses
-
-It needs glibc 2.17 or later. The official library needs 2.34.
+It needs glibc 2.38 or later (Ubuntu 24.04, Debian 13, Fedora 39 or newer). The official library needs 2.34.
 
 ## Building
 
-On x86_64 Linux with gcc, python3 and curl:
+On x86_64 Linux with gcc, python3 and curl (gcc only builds the test program):
 
 ```
 ./build.sh
 ```
 
-The script downloads three inputs pinned by commit and SHA-256: the engine, the dictionary, and the
-official release. It then builds `out/libtts_us.so` and `out/say_demo_us`, and makes
-`out/ubuntu-latest.tar.gz`. The library builds bit-for-bit reproducibly. The tarball's checksum differs
-from the published one only because of file timestamps.
+The script downloads two inputs pinned by SHA-256: the dgomez42/dectalk Linux release and the official
+release. It then makes `out/ubuntu-latest.tar.gz` with the three US files replaced. The tarball's checksum
+differs from the published one only because of file timestamps.
 
 ## Testing
 
 `out/test.sh` (from `test/test.sh`) runs on x86_64 Linux or in a `linux/amd64` container. It checks:
 
-- the official `say` through `libtts.so`, and `say_demo_us`, produce output byte-for-byte identical to the Windows engine
+- the official `say` through `libtts.so`, and `say_demo_us`, produce the same output
+- rates from 20 to 960 work, and sung notes keep their length at 450 words a minute
 - in-memory output and index-mark callbacks work, both through `libtts.so` and when loading `libtts_us.so` directly
 - the other languages still work

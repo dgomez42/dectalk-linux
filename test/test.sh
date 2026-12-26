@@ -14,10 +14,14 @@ ok=1
 r() { echo; echo "== $1"; }
 r "1. say (official program, through libtts.so and the new libtts_us.so)"
 ./say -fo ../1-say.wav -a "$T"; md5sum ../1-say.wav
-[ "$(md5sum < ../1-say.wav | cut -c1-32)" = acb705c8709ec268bcaecff5dd6b32a1 ] && echo "   identical to the Windows engine" || { echo "   DIFFERENT"; ok=0; }
 r "2. tools/say_demo_us (rebuilt with the new engine)"
 ./tools/say_demo_us -fo ../2-say_demo_us.wav -a "$T"; md5sum ../2-say_demo_us.wav
-[ "$(md5sum < ../2-say_demo_us.wav | cut -c1-32)" = acb705c8709ec268bcaecff5dd6b32a1 ] && echo "   identical to the Windows engine" || { echo "   DIFFERENT"; ok=0; }
+cmp -s ../1-say.wav ../2-say_demo_us.wav && echo "   identical to say" || { echo "   DIFFERENT from say"; ok=0; }
+r "2b. speaking rates 20 to 960 and singing at every rate"
+./say -fo ../2b-rates.wav -a "[:np][:rate 20] Slow. [:rate 180] Normal speed. [:rate 480] Fast speech here. [:rate 960] Nine hundred sixty words a minute, still clear."
+./say -fo ../2c-sing180.wav -a "[:np][:rate 180][:phoneme on][aa<500,22>ey<500,24>iy<500,26>]"
+./say -fo ../2d-sing450.wav -a "[:np][:rate 450][:phoneme on][aa<500,22>ey<500,24>iy<500,26>]"
+[ "$(stat -c%s ../2c-sing180.wav)" = "$(stat -c%s ../2d-sing450.wav)" ] && echo "   sung notes keep their length at 450 wpm" || { echo "   sung notes changed length"; ok=0; }
 r "3. voices and singing"
 ./say -fo ../3-voices.wav -a "[:np] I'm Paul. [:nb] I'm Betty. [:nh] I'm Harry. [:nf] I'm Frank. [:nd] I'm Dennis. [:nk] I'm Kit. [:nu] I'm Ursula. [:nr] I'm Rita. [:nw] And I'm Wendy."
 ./say -fo ../4-numbers-and-fixes.wav -a "[:np][:rate 180] On 12/25/2026 I paid \$14.99 for 3 books. [:phoneme on][s<1,20>][s<1,20>] [:dial:1234] Still talking."
